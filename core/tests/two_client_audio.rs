@@ -7,7 +7,7 @@
 //!
 //! Needs a server. CI starts the official `teamspeak` image as a service
 //! container and sets `PLNT_TS3_ADDR=127.0.0.1:9987`. Without that variable
-//! the test prints a skip line and passes, so a plain `cargo test` still
+//! the test prints a SKIPPED line and libtest counts it as passed, so a plain `cargo test` still
 //! works offline. Locally:
 //!
 //!     docker run -d -p 9987:9987/udp -e TS3SERVER_LICENSE=accept teamspeak:3.13
@@ -168,7 +168,10 @@ fn sink_collects_connected_event() {
 #[test]
 fn two_client_440hz_relays_and_survives_talk_restart() {
     if server_addr().is_none() {
-        eprintln!("skipping: PLNT_TS3_ADDR not set (no TeamSpeak server)");
+        eprintln!(
+            "SKIPPED {}: PLNT_TS3_ADDR not set (no TeamSpeak server)",
+            std::thread::current().name().unwrap_or("?")
+        );
         return;
     }
 

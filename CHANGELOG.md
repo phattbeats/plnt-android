@@ -32,7 +32,7 @@ earlier test builds.
 - Picture-in-picture when leaving the app while watching a stream (#42).
 - Optional user-supplied TURN relay for stream peers. There is no default
   relay (#42).
-- Administration: move, kick, ban, channel create/edit/delete, server info,
+- Administration: move, kick, ban, channel create/edit/delete, channel and user info,
   and clear errors when the server denies an action (#43).
 - myTeamSpeak sign-in and verified server import (#24).
 

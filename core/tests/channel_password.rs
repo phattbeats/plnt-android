@@ -195,14 +195,20 @@ fn a_privilege_key_is_accepted_by_the_server() {
     let (host, port) = match server_addr() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_ADDR not set (no TeamSpeak server)");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_ADDR not set (no TeamSpeak server)",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
     let key = match std::env::var("PLNT_TS3_PRIVILEGE_KEY") {
         Ok(v) if !v.is_empty() => v,
         _ => {
-            eprintln!("skipping: PLNT_TS3_PRIVILEGE_KEY not set (no privilege key)");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_PRIVILEGE_KEY not set (no privilege key)",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
@@ -228,21 +234,30 @@ fn a_privilege_key_is_accepted_by_the_server() {
 fn a_password_protected_channel_needs_its_password() {    let (host, port) = match server_addr() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_ADDR not set (no TeamSpeak server)");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_ADDR not set (no TeamSpeak server)",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
     let cid = match protected_channel() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_PROTECTED_CID not set (no protected channel)");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_PROTECTED_CID not set (no protected channel)",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
     let password = match protected_password() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_PROTECTED_PASSWORD not set");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_PROTECTED_PASSWORD not set",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
@@ -285,21 +300,30 @@ fn an_invited_channel_is_joined_at_connect_time() {
     let (host, port) = match server_addr() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_ADDR not set (no TeamSpeak server)");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_ADDR not set (no TeamSpeak server)",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
     let cid = match protected_channel() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_PROTECTED_CID not set (no protected channel)");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_PROTECTED_CID not set (no protected channel)",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
     let password = match protected_password() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_PROTECTED_PASSWORD not set");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_PROTECTED_PASSWORD not set",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
@@ -331,14 +355,20 @@ fn an_invited_channel_with_the_wrong_password_does_not_move_us() {
     let (host, port) = match server_addr() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_ADDR not set (no TeamSpeak server)");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_ADDR not set (no TeamSpeak server)",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };
     let cid = match protected_channel() {
         Some(v) => v,
         None => {
-            eprintln!("skipping: PLNT_TS3_PROTECTED_CID not set (no protected channel)");
+            eprintln!(
+            "SKIPPED {}: PLNT_TS3_PROTECTED_CID not set (no protected channel)",
+            std::thread::current().name().unwrap_or("?")
+        );
             return;
         }
     };

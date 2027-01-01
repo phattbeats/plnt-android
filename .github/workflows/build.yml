@@ -213,7 +213,32 @@ jobs:
           PLNT_TS3_ADDR: "127.0.0.1:9987"
         run: |
           sudo apt-get update && sudo apt-get install -y libopus-dev
-          cargo test -p plnt-core --target x86_64-unknown-linux-gnu -- --nocapture
+          set -o pipefail
+          cargo test -p plnt-core --target x86_64-unknown-linux-gnu -- --nocapture 2>&1 \
+            | tee "$RUNNER_TEMP/host-tests.log"
+
+      # libtest has no runtime skip: a server-backed test that returns early is
+      # counted as "passed". List those in the run summary. The two-client audio
+      # test has its server here, so a skip of it fails the job.
+      - name: "Report: skipped integration tests"
+        if: always()
+        run: |
+          log="$RUNNER_TEMP/host-tests.log"
+          [ -f "$log" ] || { echo "Host suite did not run." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          skipped=$(grep -o 'SKIPPED .*' "$log" | sort -u || true)
+          count=$(printf '%s' "$skipped" | grep -c . || true)
+          {
+            echo "### Host integration tests skipped: $count"
+            echo "cargo counts these as passed; they did not run."
+            printf '%s\n' "$skipped" | sed '/^$/d;s/^SKIPPED /- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$count" -gt 0 ]; then
+            echo "::warning::$count host integration test(s) skipped, not passed (see run summary)"
+          fi
+          if grep -q 'SKIPPED two_client_440hz' "$log"; then
+            echo "::error::two_client_audio was skipped although CI provides a TeamSpeak server"
+            exit 1
+          fi
 
       - name: "Test: Kotlin JVM unit tests"
         working-directory: app
