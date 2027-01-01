@@ -13,33 +13,39 @@ through [UniFFI](https://github.com/mozilla/uniffi-rs).
 The canonical build entry point is `./build.sh`, which produces `app-debug.apk`.
 The app supports Android 8 or newer on ARM64 and x86_64 devices. Identity import
 (Settings → Identity) and myTeamSpeak sign-in with synced server import
-(Settings → myTeamSpeak) are in the test candidate.
+(Settings → myTeamSpeak) are on main.
 
-## Product scope and status — 2026-11-01
+## Product scope and status — main at 200a6f9 (0.2.1-dev, versionCode 5)
 
-The original voice-only milestone is historical, not the current product limit. Approved scope includes **TeamSpeakID/myTeamSpeak account import, camera and screen sharing, files, chat/history, administration, a cleaner interface, and production-quality voice/security/release behavior**. See [ROADMAP.md](ROADMAP.md) and [PHA-4848](https://paperclip.phatt.vip/issues/PHA-4848), under the Android app epic [PHA-3072](https://paperclip.phatt.vip/issues/PHA-3072).
+The original voice-only milestone is historical. Approved scope and what is still open are in [ROADMAP.md](ROADMAP.md) ([PHA-4848](https://paperclip.phatt.vip/issues/PHA-4848), under [PHA-3072](https://paperclip.phatt.vip/issues/PHA-3072)).
 
-Implementation is not the same as delivery or device acceptance:
+"In source" means the code is on main. It does not mean anyone has checked it on a real phone.
 
-| Area | Current main source | Remaining acceptance / scope |
+| Area | In source on main | Still open |
 | --- | --- | --- |
-| Voice/connections | Rust/tsclientlib + Opus, channel tree, PTT/open mic, mute/deafen, routing, foreground service, reconnect/session recovery | Hardware/network matrix, partial-playback-write fix, protected-channel passwords and invite targets; VAD, whisper, overlay PTT and call interruption |
-| Chat | Android channel/private send and receive | Persistent history, unread/pokes and richer media workflows |
-| Screen sharing | Android send screen + playback audio and watch TS6 WebRTC streams | TURN/NAT coverage, PiP/overlay, camera sharing and lifecycle/permission acceptance; see [STREAMING.md](STREAMING.md) |
-| TeamSpeakID / myTeamSpeak | Separate account sign-in/import candidate in [PR #24](https://github.com/phattbeats/plnt-android/pull/24), not merged main | Test APK recorded in PHA-4344; owner real-account login/OTP, sync/import and imported-identity voice acceptance remain unverified. Reuse PHA-4109/4116/4350 recovery |
-| Files/admin | No complete user-facing workflows in audited main | File browser/transfers/manage operations and permission-aware user/channel administration are approved |
-| iOS | SwiftUI/shared Rust core, connection/channel/chat paths and unsigned build pipeline | Physical-device acceptance PHA-4553; no iOS streaming parity claim. See [ios/README.md](ios/README.md) |
-| Releases/privacy | Debug APK workflow and historical prerelease | Signed production delivery, signing-key continuity, opt-in/redacted diagnostics, encrypted bookmark secrets and backup policy |
+| Voice/connections | Opus voice, PTT, open mic, voice activation, per-speaker mixing, platform noise suppression, audio focus, output routing, foreground service, reconnect, channel passwords, invite links, privilege keys from links, identity security level | Real-device checks (call interruption, Bluetooth, focus loss, network handoff); whisper, per-user volume, floating PTT |
+| Chat | Channel and private messages, stored history, unread count, pokes | UI for history delete/export/retention; device checks |
+| Files | Browse, upload, download, new folder, delete, cancel | Rename in the UI; real-server and device acceptance |
+| Admin | Move to your channel, kick, ban, channel create/rename/password/reorder/delete, basic user and channel info | Server info view; allowed/denied role tests on devices |
+| Screen and camera | Send screen with playback audio, camera share with front/back switch, watch TS6 streams, picture-in-picture, user-supplied TURN relay | NAT/TURN coverage and permission/lifecycle checks; see [STREAMING.md](STREAMING.md) |
+| TeamSpeakID / myTeamSpeak | Sign-in and verified server import | Owner real-account acceptance (login/OTP, import, voice with an imported identity) |
+| Privacy | Encrypted bookmark secrets, diagnostics off by default and redacted, APK manifest audit in CI | Known gaps in [WS8_SECURITY_REVIEW.md](WS8_SECURITY_REVIEW.md) |
+| iOS | SwiftUI on the shared Rust core: connect, channels, voice, chat; unsigned build | Physical-device acceptance (PHA-4553); no streaming. See [ios/README.md](ios/README.md) |
+| Releases | CI builds debug and release APKs; test builds are GitHub prereleases | Stable production release; UI localization |
 
-The source audit is pinned to main commit 3e49c75. It is not a claim that every feature passed on a real phone. PocketTS was reviewed as a comparison reference; its GPLv3 code is not copied into this project's license.
+PocketTS was a comparison reference only; its GPLv3 code is not in this project.
 
 ## Installing and testing
 
-- Android main requires Android 8.0+ (API 26). Development builds are sideloaded APKs.
-- Latest public GitHub prerelease at this update: v0.1-invite-links (October 9), a debug-signed historical build. Do not assume it includes current-main or account-sign-in candidate features.
-- Account-import testing must use the exact build/instructions recorded in PHA-4344. Export existing identities first. Never put credentials, recovery keys or private identities in logs/bug reports.
+- Android 8.0+ (API 26). Builds are sideloaded APKs.
+- Latest test build at this update: prerelease [v0.2.1-dev](https://github.com/phattbeats/plnt-android/releases/tag/v0.2.1-dev), debug-signed with the shared key. There is no stable release.
+- Export existing identities before testing account import. Never put credentials, recovery keys or private identities in logs or bug reports.
 - iOS requires iOS 16+ and a sideload/signing workflow; see its README.
-- Release signing changes, production publishing, real-account tests and service mutations are separately gated; a successful build alone does not approve them.
+- Signing changes, production publishing, real-account tests and server mutations are gated separately; a green build does not approve them.
+
+## Tests and skips
+
+Server-backed tests in `core/tests/` need environment variables (`PLNT_TS3_ADDR` and, for some, a protected channel or privilege key). Without them they return early, and `cargo test` still counts them as **passed**. They print a `SKIPPED <test>` line, and CI lists those in the run summary. CI supplies a TeamSpeak server but no protected channel or privilege key, so the `channel_password.rs` tests do not run there.
 
 ## Architecture
 
@@ -175,7 +181,7 @@ library failed to load it reads `unavailable: <exception>` instead.
 
 ## Historical spike scope
 
-The September voice-only spike established the core architecture, not a permanent restriction. Its exclusions are superseded by ROADMAP.md. Android source includes voice (push-to-talk, open mic, voice activation), chat, file transfer core, server administration, TS6 screen sharing and camera share; see ROADMAP.md for what is still partial or unverified on devices.
+The September voice-only spike established the core architecture, not a permanent restriction. Its exclusions are superseded by ROADMAP.md. Android source includes voice (push-to-talk, open mic, voice activation), chat, file transfer, server administration, TS6 screen sharing and camera share; see ROADMAP.md for what is still partial or unverified on devices.
 
 ## Identity policy
 

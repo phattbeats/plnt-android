@@ -4,6 +4,24 @@ Approved 2026-11-01. Tracking: [PHA-4848](https://paperclip.phatt.vip/issues/PHA
 
 **This is approved implementation scope, not a shipped-feature list.** Android is the initial delivery target; shared-core changes must not regress iOS, and platform parity must be reported honestly.
 
+## Status against main at 200a6f9
+
+Source state only; device and owner acceptance are tracked separately. The current feature table is in [README.md](README.md).
+
+| Workstream | Source | Not yet in source |
+| --- | --- | --- |
+| 1 Connections | #38 | — |
+| 2 TeamSpeakID | #24 | owner real-account acceptance is still pending |
+| 3 Voice | #39, #46, #49, #50 | whisper, per-user volume, floating PTT |
+| 4 Media | #42 | — (device and NAT checks pending) |
+| 5 Files/chat | #40, #41 | file rename UI; history delete/export/retention UI |
+| 6 Admin | #43 | server info view |
+| 7 Interface | partial | localization; before/after evidence |
+| 8 Privacy/security | #45 | gaps listed in WS8_SECURITY_REVIEW.md |
+| 9 Delivery/tests/docs | partial | stable release, device matrix, server-backed tests for protected channel and privilege key |
+
+The sections below are the authorization text as written on 2026-11-01. Its "current audited main", "existing work" and "initial findings" notes describe that day, not today.
+
 ## Brandon authorization — 2026-11-01 Signal
 Create this issue under the TeamSpeak Android app nest (PHA-3072). Attack the entire PocketTS comparison: camera sharing, file sharing, administration, cleaner interface, voice/reliability/security/release hardening and TeamSpeakID/myTeamSpeak. This explicitly supersedes the original voice-only exclusions; do not narrow to an MVP or drop advanced features. Implement incrementally with acceptance gates, not a single unsafe rewrite.
 
@@ -25,7 +43,10 @@ Repo phattbeats/plnt-android (Chlorophone); current audited main 3e49c75. Pocket
 Vision Quest owns decomposition/implementation coordination; implementation owners chosen from live org, preserve existing owner where sensible. All nine workstreams stay in scope. Use maintained adequate components first and audit their licenses; PocketTS GPLv3 is reference, not permission to transplant code into PolyForm Noncommercial distribution. Required commit identity phattbeats <21150921+phattbeats@users.noreply.github.com>, no coauthor trailers (supersedes older issue-specific email notes).
 Each child needs source/branch, dependencies, measurable acceptance, tests/screenshots, remaining limitations and report back here. Parent remains open until all approved scope is accounted for and verified; never close based solely on documentation/decomposition. Reconcile existing app parent blockers without deleting marketing/account review gates or restarting live services. No secret/signing rotation, production server mutation, paid service purchases or automatic publishing implied. Implementation and PRs authorized; present release/deployment actions for owner review.
 
-## Initial verified code findings
+## Initial verified code findings (2026-11-01, historical)
+
+Since addressed on main: invite channel and channel password (#38), partial playback writes (#39), bookmark secrets and debug upload/auto-connect (#45).
+
 main app/.../PlntViewModel.kt301–319 drops invite channel; core/src/lib.rs363–377 ignores password; Android AudioEngine.kt210–216 ignores nonblocking write result; PlntDataStore.kt66–98 serializes bookmark passwords; distributed debug paths enable diagnostic uploads/auto-connect. Revalidate against PR#24/current branches before fixing.
 
 Ledger is updating stale README and adding a full-scope roadmap now; reconcile that docs PR before creating competing changes. Report back in this issue with hierarchy, first active implementation lane, PRs and verification, not a plan-only completion.
